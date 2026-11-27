@@ -12,6 +12,18 @@
 x = 3.0
 y = 4.0
 # TODO: escriu les importacions i els càlculs.
+import math as matematiques
+
+x = 3.0
+y = 4.0
+
+modul = matematiques.sqrt(x * x + y * y)
+print("Mòdul de (3.0, 4.0):", modul)
+
+x = 0.0
+y = 0.0
+modul = matematiques.sqrt(x * x + y * y)
+print("Mòdul de (0.0, 0.0):", modul)
 
 # Exercici 2 - Bàsic. Conversions reutilitzables
 # Importa conversions amb l'àlies conv i utilitza les seves funcions.
@@ -22,6 +34,33 @@ y = 4.0
 temperatures = [-10.0, 0.0, 25.0]
 tensions_mv = [0, 3300, 5000]
 # TODO: obtén i mostra dues llistes amb les conversions.
+def celsius_a_kelvin(c):
+    # Arrodonim per evitar resultats com 298.15000000000003
+    return round(c + 273.15, 2)
+
+def mv_a_volts(mv):
+    return mv / 1000
+
+import conversions as conv
+
+temperatures = [-10.0, 0.0, 25.0]
+tensions_mv = [0, 3300, 5000]
+
+kelvins = []
+for t in temperatures:
+    kelvins.append(conv.celsius_a_kelvin(t))
+
+volts = []
+for mv in tensions_mv:
+    volts.append(conv.mv_a_volts(mv))
+
+print("Kelvins:", kelvins)
+print("Volts:", volts)
+
+buida_k = []
+for t in []:
+    buida_k.append(conv.celsius_a_kelvin(t))
+print("Llista buida:", buida_k)
 
 # Exercici 3 - Intermedi. Resum d'una xarxa de sensors
 # Importa únicament mitjana del mòdul sensors.
@@ -30,7 +69,20 @@ tensions_mv = [0, 3300, 5000]
 # El mòdul sensors ja defineix el tractament de la llista buida.
 dades = {"T1": [20.0, 22.0], "T2": [18.0], "T3": []}
 # TODO: reutilitza la funció importada per a cada sensor.
+def mitjana(valors):
+    if len(valors) == 0:
+        return None
+    return sum(valors) / len(valors)
 
+from sensors import mitjana
+
+dades = {"T1": [20.0, 22.0], "T2": [18.0], "T3": []}
+
+mitjanes = {}
+for sensor, valors in dades.items():
+    mitjanes[sensor] = mitjana(valors)
+
+print(mitjanes)
 # Exercici 4 - Repte opcional. Un programa reutilitzable
 # Defineix informe_sensor(nom, lectures) que retorni un diccionari amb
 # les claus 'nom', 'nombre' i 'mitjana'. Reutilitza sensors.mitjana.
@@ -42,3 +94,47 @@ dades = {"T1": [20.0, 22.0], "T2": [18.0], "T3": []}
 # Protegeix TOTES les demostracions del fitxer amb __name__ == '__main__'.
 # En importar el fitxer no s'ha de mostrar cap sortida.
 # TODO: reorganitza les demostracions dels exercicis 1–3 dins de main().
+import math as matematiques
+import conversions as conv
+from sensors import mitjana
+
+def informe_sensor(nom, lectures):
+    return {
+        "nom": nom,
+        "nombre": len(lectures),
+        "mitjana": mitjana(lectures)
+    }
+
+def main():
+    x = 3.0
+    y = 4.0
+    print("Mòdul de (3.0, 4.0):", matematiques.sqrt(x * x + y * y))
+    x = 0.0
+    y = 0.0
+    print("Mòdul de (0.0, 0.0):", matematiques.sqrt(x * x + y * y))
+
+    temperatures = [-10.0, 0.0, 25.0]
+    tensions_mv = [0, 3300, 5000]
+
+    kelvins = []
+    for t in temperatures:
+        kelvins.append(conv.celsius_a_kelvin(t))
+
+    volts = []
+    for mv in tensions_mv:
+        volts.append(conv.mv_a_volts(mv))
+
+    print("Kelvins:", kelvins)
+    print("Volts:", volts)
+
+    dades = {"T1": [20.0, 22.0], "T2": [18.0], "T3": []}
+    mitjanes = {}
+    for sensor, valors in dades.items():
+        mitjanes[sensor] = mitjana(valors)
+    print(mitjanes)
+
+    print(informe_sensor("T1", [20.0, 22.0]))
+    print(informe_sensor("T0", []))
+
+if __name__ == "__main__":
+    main()

@@ -5,19 +5,91 @@
 # Exercici 1: Crear un diccionari
 # Crea un diccionari anomenat estudiant amb les claus "nom", "edat" i "assignatures"
 # (aquesta última, una llista amb tres assignatures). Imprimeix-lo.
+estudiant = {
+    "nom": "Laia",
+    "edat": 19,
+    "assignatures": ["Algorísmia", "Xarxes", "Sistemes operatius"]
+}
+
+print(estudiant)
+
+# També el puc imprimir clau per clau perquè es llegeixi millor
+for clau in estudiant:
+    print(clau, "->", estudiant[clau])
 
 # Exercici 2: Accedir i modificar
 # Imprimeix la segona assignatura de l'estudiant i canvia'n l'edat a un valor nou.
+estudiant = {
+    "nom": "Laia",
+    "edat": 19,
+    "assignatures": ["Algorísmia", "Xarxes", "Sistemes operatius"]
+}
+
+print("Segona assignatura:", estudiant["assignatures"][1])
+
+# Modifiquem l'edat
+print("Edat abans:", estudiant["edat"])
+estudiant["edat"] = 20
+print("Edat després:", estudiant["edat"])
+
+print(estudiant)
 
 # Exercici 3: Afegir i eliminar
 # Afegeix la clau "grau" a l'estudiant i elimina després la clau "edat" amb del.
+estudiant = {
+    "nom": "Laia",
+    "edat": 20,
+    "assignatures": ["Algorísmia", "Xarxes", "Sistemes operatius"]
+}
+
+print("Inicial:", estudiant)
+
+estudiant["grau"] = "Enginyeria Informàtica"
+print("Després d'afegir grau:", estudiant)
+
+del estudiant["edat"]
+print("Després d'eliminar edat:", estudiant)
 
 # Exercici 4: Comprovar claus
 # Comprova amb in si existeixen les claus "nom" i "email" i imprimeix el resultat.
+estudiant = {
+    "nom": "Laia",
+    "assignatures": ["Algorísmia", "Xarxes", "Sistemes operatius"],
+    "grau": "Enginyeria Informàtica"
+}
+
+print("Existeix 'nom'?", "nom" in estudiant)
+print("Existeix 'email'?", "email" in estudiant)
+
+if "email" in estudiant:
+    print("Email:", estudiant["email"])
+else:
+    print("Aquest estudiant no té email registrat")
 
 # Exercici 5: Recórrer un diccionari
 # Recorre el diccionari amb un bucle for i items() i imprimeix cada parella com "clau: valor".
+estudiant = {
+    "nom": "Laia",
+    "assignatures": ["Algorísmia", "Xarxes", "Sistemes operatius"],
+    "grau": "Enginyeria Informàtica"
+}
 
+for clau, valor in estudiant.items():
+    print(f"{clau}: {valor}")
 # Exercici 6: Comptar paraules
 # Donada la llista de paraules:
 # paraules = ["sol", "lluna", "sol", "estrella", "lluna", "sol"]
+paraules = ["sol", "lluna", "sol", "estrella", "lluna", "sol"]
+
+comptador = {}
+
+for paraula in paraules:
+    if paraula in comptador:
+        comptador[paraula] += 1
+    else:
+        comptador[paraula] = 1
+
+print(comptador)
+
+for paraula, vegades in comptador.items():
+    print(f"{paraula}: {vegades}")

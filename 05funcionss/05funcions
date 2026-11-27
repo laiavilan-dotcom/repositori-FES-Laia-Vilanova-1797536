@@ -8,8 +8,6 @@
 def saludar_a(nom, salutacio="Hola"):
     print(salutacio + ", " + nom + "!")
 
-
-# Proves
 saludar_a("Marta")                 
 saludar_a("Joan", "Bon dia")       
 saludar_a("Laia", salutacio="Bona tarda")  
@@ -22,8 +20,6 @@ def es_parell(numero):
     else:
         return False
 
-
-# Proves
 print(es_parell(4))  
 print(es_parell(7))  
 print(es_parell(0))  
@@ -38,8 +34,6 @@ def mitjana(numeros):
         suma += n
     return suma / len(numeros)
 
-
-# Proves
 print(mitjana([1, 2, 3, 4, 5]))   
 print(mitjana([10, 20]))          
 print(mitjana([7]))               
@@ -55,8 +49,6 @@ def sumar_tot(*args):
         total += n
     return total
 
-
-# Proves
 print(sumar_tot(3, 4))                          
 print(sumar_tot(1, 2, 3, 4, 5))                 
 print(sumar_tot(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)) 
@@ -67,8 +59,6 @@ def taula_multiplicar(numero, limit=10):
     for i in range(1, limit + 1):
         print(numero, "x", i, "=", numero * i)
 
-
-# Proves
 taula_multiplicar(3)        
 print()
 taula_multiplicar(7, 5) 
@@ -76,19 +66,94 @@ taula_multiplicar(7, 5)
 # Exercici 6: Informació amb **kwargs
 # Crea una funció mostrar_perfil(**kwargs) que imprimeixi cada parella clau: valor.
 # Crida-la amb les dades d'un estudiant (nom, edat, grau).
+def mostrar_perfil(**kwargs):
+    # kwargs és un diccionari amb tots els arguments amb nom
+    for clau, valor in kwargs.items():
+        print(f"{clau}: {valor}")
 
+
+mostrar_perfil(nom="Marc", edat=20, grau="Enginyeria Informàtica")
 # Exercici 7: Reconvertir exercicis anteriors
 # Torna a l'exercici del factorial (while) i del màxim d'una llista (for)
 # i converteix-los en funcions que retornin el resultat.
+def factorial(n):
+    resultat = 1
+    while n > 1:
+        resultat = resultat * n
+        n = n - 1
+    return resultat
+
+
+def maxim_llista(llista):
+    maxim = llista[0]
+    for numero in llista:
+        if numero > maxim:
+            maxim = numero
+    return maxim
+
+print("Factorial de 5:", factorial(5))
+print("Factorial de 0:", factorial(0))
+
+nums = [4, 17, 9, 32, 1, 25]
+print("Màxim de la llista:", maxim_llista(nums))
 
 # Exercici 8: Comptar vocals
 # Crea una funció comptar_vocals(text) que rebi una cadena de text i retorni quantes vocals
 # (a, e, i, o, u) conté. Ha de funcionar tant amb majúscules com amb minúscules.
+def comptar_vocals(text):
+    vocals = "aeiou"
+    comptador = 0
+        if lletra in vocals:
+            comptador += 1
+    return comptador
+
+print(comptar_vocals("Hola"))
+print(comptar_vocals("PROGRAMACIÓ"))
+print(comptar_vocals("Python"))
+print(comptar_vocals("xyz"))
+print(comptar_vocals(""))
 
 # Exercici 9: Retorn múltiple (mínim i màxim)
 # Crea una funció minim_i_maxim(numeros) que rebi una llista de números i retorni tant el valor
 # mínim com el valor màxim alhora. Desempaqueta el resultat en dues variables.
+def minim_i_maxim(numeros):
+    minim = numeros[0]
+    maxim = numeros[0]
+    for n in numeros:
+        if n < minim:
+            minim = n
+        if n > maxim:
+            maxim = n
+    return minim, maxim
+
+nums = [4, 17, 9, 32, 1, 25]
+petit, gran = minim_i_maxim(nums)   
+print("Mínim:", petit)
+print("Màxim:", gran)
+
+negatius = [-5, -2, -10, -7]
+a, b = minim_i_maxim(negatius)
+print("Mínim:", a)
+print("Màxim:", b)
+
+un_sol = [8]
+c, d = minim_i_maxim(un_sol)
+print("Mínim:", c)
+print("Màxim:", d)
 
 # Exercici 10: Palíndrom
 # Crea una funció es_palindrom(text) que retorni True si una paraula es llegeix igual d'esquerra a dreta
 # que de dreta a esquerra (ignorant majúscules i minúscules), i False en cas contrari.
+def es_palindrom(text):
+    text = text.lower()
+    if text == text[::-1]:
+        return True
+    else:
+        return False
+
+print(es_palindrom("anna"))
+print(es_palindrom("Ana"))
+print(es_palindrom("RaDaR"))
+print(es_palindrom("Python"))
+print(es_palindrom("a"))
+print(es_palindrom(""))
