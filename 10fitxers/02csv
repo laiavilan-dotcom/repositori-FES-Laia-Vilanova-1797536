@@ -11,6 +11,20 @@
 # Una llista buida ha de produir només la capçalera.
 tensions = [("V1", 3.3), ("V2", 5.0)]
 
+import csv
+import tempfile
+from pathlib import Path
+
+CAPCALERA = ["sensor", "valor", "unitat"]
+
+
+# Exercici 1 - Taula de tensions
+def desar_tensions(ruta, tensions):
+    with open(ruta, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["sensor", "volts"])
+        w.writerows(tensions)
+
 # Exercici 2 - Bàsic - Selecció per llindar
 # Implementa sensors_en_alerta(ruta, llindar) amb csv.DictReader.
 # El CSV d'entrada té la capçalera sensor,valor,unitat i valors finits vàlids.
@@ -22,7 +36,13 @@ lectures = [
     {"sensor": "T2", "valor": 25.0, "unitat": "°C"},
     {"sensor": "T3", "valor": 26.0, "unitat": "°C"},
 ]
-
+def sensors_en_alerta(ruta, llindar):
+    with open(ruta, "r", encoding="utf-8", newline="") as f:
+        return [
+            fila["sensor"]
+            for fila in csv.DictReader(f)
+            if float(fila["valor"]) >= llindar
+        ]
 # Exercici 3 - Intermedi - Anada i tornada
 # Implementa desar_lectures(ruta, lectures) i recuperar_lectures(ruta).
 # Fes servir DictWriter/DictReader i la capçalera sensor,valor,unitat.
@@ -32,7 +52,19 @@ lectures = [
 lectures_amb_coma = [
     {"sensor": "Sala, nord", "valor": 19.5, "unitat": "°C"},
 ]
-
+def desar_lectures(ruta, lectures):
+    with open(ruta, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=CAPCALERA)
+        w.writeheader()
+        w.writerows(lectures)
+def recuperar_lectures(ruta):
+    with open(ruta, "r", encoding="utf-8", newline="") as f:
+        return [
+            {"sensor": fila["sensor"],
+             "valor": float(fila["valor"]),
+             "unitat": fila["unitat"]}
+            for fila in csv.DictReader(f)
+        ]
 # Exercici 4 - Repte opcional - Capçalera incorrecta
 # Implementa llegir_amb_capcalera_validada(ruta).
 # Exigeix exactament sensor,valor,unitat en aquest ordre.
@@ -42,3 +74,13 @@ lectures_amb_coma = [
 # Entrada "nom,valor\nT1,20\n" genera ValueError.
 # Entrada "sensor,valor,unitat\n" retorna []. Fitxer buit genera ValueError.
 capcalera_incorrecta = "nom,valor\nT1,20\n"
+def llegir_amb_capcalera_validada(ruta):
+    with open(ruta, "r", encoding="utf-8", newline="") as f:
+        lector = csv.reader(f)
+        capcalera = next(lector, None)  # None si el fitxer és buit
+        if capcalera != CAPCALERA:
+            raise ValueError(f"Capçalera incorrecta: {capcalera!r}")
+        return [
+            {"sensor": fila[0], "valor": float(fila[1]), "unitat": fila[2]}
+            for fila in lector
+        ]
