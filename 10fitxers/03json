@@ -10,7 +10,36 @@
 # [["sensor", "volts"], ["V1", "3.3"], ["V2", "5.0"]].
 # Una llista buida ha de produir només la capçalera.
 tensions = [("V1", 3.3), ("V2", 5.0)]
+import csv
+import tempfile
+from pathlib import Path
 
+
+def desar_tensions(ruta, tensions):
+    with open(ruta, "w", encoding="utf-8", newline="") as f:
+        escriptor = csv.writer(f)
+        escriptor.writerow(["sensor", "volts"])
+        escriptor.writerows(tensions)
+
+
+if __name__ == "__main__":
+    tensions = [("V1", 3.3), ("V2", 5.0)]
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ruta = Path(tmp) / "tensions.csv"
+
+        desar_tensions(ruta, tensions)
+        with open(ruta, "r", encoding="utf-8", newline="") as f:
+            assert list(csv.reader(f)) == [
+                ["sensor", "volts"], ["V1", "3.3"], ["V2", "5.0"]
+            ]
+
+        # Llista buida: només la capçalera
+        desar_tensions(ruta, [])
+        with open(ruta, "r", encoding="utf-8", newline="") as f:
+            assert list(csv.reader(f)) == [["sensor", "volts"]]
+
+    print("Exercici 1: OK")
 # Exercici 2 - Bàsic - Selecció per llindar
 # Implementa sensors_en_alerta(ruta, llindar) amb csv.DictReader.
 # El CSV d'entrada té la capçalera sensor,valor,unitat i valors finits vàlids.
@@ -22,7 +51,48 @@ lectures = [
     {"sensor": "T2", "valor": 25.0, "unitat": "°C"},
     {"sensor": "T3", "valor": 26.0, "unitat": "°C"},
 ]
+import csv
+import tempfile
+from pathlib import Path
 
+
+def sensors_en_alerta(ruta, llindar):
+    with open(ruta, "r", encoding="utf-8", newline="") as f:
+        lector = csv.DictReader(f)
+        return [
+            fila["sensor"]
+            for fila in lector
+            if float(fila["valor"]) >= llindar
+        ]
+
+
+if __name__ == "__main__":
+    lectures = [
+        {"sensor": "T1", "valor": 20.0, "unitat": "°C"},
+        {"sensor": "T2", "valor": 25.0, "unitat": "°C"},
+        {"sensor": "T3", "valor": 26.0, "unitat": "°C"},
+    ]
+
+    def escriure(ruta, files):
+        # Ajuda només per a les proves: genera el CSV d'entrada
+        with open(ruta, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["sensor", "valor", "unitat"])
+            w.writeheader()
+            w.writerows(files)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ruta = Path(tmp) / "lectures.csv"
+
+        escriure(ruta, lectures)
+        assert sensors_en_alerta(ruta, 25.0) == ["T2", "T3"]  # inclou el igual
+        assert sensors_en_alerta(ruta, 26.0) == ["T3"]
+        assert sensors_en_alerta(ruta, 100.0) == []
+
+        # Només capçalera
+        escriure(ruta, [])
+        assert sensors_en_alerta(ruta, 25.0) == []
+
+    print("Exercici 2: OK")
 # Exercici 3 - Intermedi - Anada i tornada
 # Implementa desar_lectures(ruta, lectures) i recuperar_lectures(ruta).
 # Fes servir DictWriter/DictReader i la capçalera sensor,valor,unitat.
@@ -32,7 +102,62 @@ lectures = [
 lectures_amb_coma = [
     {"sensor": "Sala, nord", "valor": 19.5, "unitat": "°C"},
 ]
+import csv
+import tempfile
+from pathlib import Path
 
+CAPCALERA = ["sensor", "valor", "unitat"]
+
+
+def desar_lectures(ruta, lectures):
+    with open(ruta, "w", encoding="utf-8", newline="") as f:
+        escriptor = csv.DictWriter(f, fieldnames=CAPCALERA)
+        escriptor.writeheader()
+        escriptor.writerows(lectures)
+
+
+def recuperar_lectures(ruta):
+    with open(ruta, "r", encoding="utf-8", newline="") as f:
+        lector = csv.DictReader(f)
+        return [
+            {
+                "sensor": fila["sensor"],
+                "valor": float(fila["valor"]),
+                "unitat": fila["unitat"],
+            }
+            for fila in lector
+        ]
+
+
+if __name__ == "__main__":
+    lectures_amb_coma = [
+        {"sensor": "Sala, nord", "valor": 19.5, "unitat": "°C"},
+    ]
+    lectures = [
+        {"sensor": "T1", "valor": 20.0, "unitat": "°C"},
+        {"sensor": "T2", "valor": 25.0, "unitat": "°C"},
+    ]
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ruta = Path(tmp) / "lectures.csv"
+
+        # Nom amb coma
+        desar_lectures(ruta, lectures_amb_coma)
+        assert recuperar_lectures(ruta) == lectures_amb_coma
+
+        # Diverses files
+        desar_lectures(ruta, lectures)
+        recuperades = recuperar_lectures(ruta)
+        assert recuperades == lectures
+        assert all(isinstance(r["valor"], float) for r in recuperades)
+
+        # Llista buida: [] i capçalera al fitxer
+        desar_lectures(ruta, [])
+        assert recuperar_lectures(ruta) == []
+        with open(ruta, "r", encoding="utf-8", newline="") as f:
+            assert f.read().strip() == "sensor,valor,unitat"
+
+    print("Exercici 3: OK")
 # Exercici 4 - Repte opcional - Capçalera incorrecta
 # Implementa llegir_amb_capcalera_validada(ruta).
 # Exigeix exactament sensor,valor,unitat en aquest ordre.
@@ -42,3 +167,63 @@ lectures_amb_coma = [
 # Entrada "nom,valor\nT1,20\n" genera ValueError.
 # Entrada "sensor,valor,unitat\n" retorna []. Fitxer buit genera ValueError.
 capcalera_incorrecta = "nom,valor\nT1,20\n"
+import csv
+import tempfile
+from pathlib import Path
+
+CAPCALERA = ["sensor", "valor", "unitat"]
+
+
+def llegir_amb_capcalera_validada(ruta):
+    with open(ruta, "r", encoding="utf-8", newline="") as f:
+        lector = csv.reader(f)
+        capcalera = next(lector, None)  # None si el fitxer és buit
+        if capcalera != CAPCALERA:
+            raise ValueError(f"Capçalera incorrecta: {capcalera!r}")
+        return [
+            {"sensor": sensor, "valor": float(valor), "unitat": unitat}
+            for sensor, valor, unitat in lector
+        ]
+
+
+if __name__ == "__main__":
+    capcalera_incorrecta = "nom,valor\nT1,20\n"
+
+    def escriure_text(ruta, text):
+        with open(ruta, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+
+    def ha_de_fallar(ruta):
+        try:
+            llegir_amb_capcalera_validada(ruta)
+        except ValueError:
+            return
+        raise AssertionError("S'esperava ValueError")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ruta = Path(tmp) / "entrada.csv"
+
+        # Capçalera diferent
+        escriure_text(ruta, capcalera_incorrecta)
+        ha_de_fallar(ruta)
+
+        # Fitxer buit
+        escriure_text(ruta, "")
+        ha_de_fallar(ruta)
+
+        # Mateixes columnes en ordre diferent
+        escriure_text(ruta, "valor,sensor,unitat\n20,T1,°C\n")
+        ha_de_fallar(ruta)
+
+        # Només capçalera correcta
+        escriure_text(ruta, "sensor,valor,unitat\n")
+        assert llegir_amb_capcalera_validada(ruta) == []
+
+        # Capçalera correcta amb dades
+        escriure_text(ruta, "sensor,valor,unitat\nT1,20,°C\nT2,25.5,°C\n")
+        assert llegir_amb_capcalera_validada(ruta) == [
+            {"sensor": "T1", "valor": 20.0, "unitat": "°C"},
+            {"sensor": "T2", "valor": 25.5, "unitat": "°C"},
+        ]
+
+    print("Exercici 4: OK")
