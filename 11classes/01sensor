@@ -13,7 +13,47 @@
 # T1 °C []
 # H1 % []
 # Cas límit. Dos sensors acabats de crear han de tenir historials independents.
+import math
+class Sensor:
+    def __init__(self, nom, unitat):
+        self.nom = nom
+        self.unitat = unitat
+        self.lectures = []
+        
+    def registrar(self, valor):
+        if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+            raise ValueError("Lectura no vàlida")
+        if isinstance(valor, float) and not math.isfinite(valor):
+            raise ValueError("Lectura no vàlida")
+        self.lectures.append(valor)
 
+    def ultima_lectura(self):
+        if not self.lectures:
+            return None
+        return self.lectures[-1]
+
+    def mitjana(self):
+        if not self.lectures:
+            return None
+        return sum(self.lectures) / len(self.lectures)
+
+        def comptar_superiors(self, llindar):
+         if isinstance(llindar, bool) or not isinstance(llindar, (int, float)):
+            raise ValueError("Llindar no vàlid")
+        if isinstance(llindar, float) and not math.isfinite(llindar):
+            raise ValueError("Llindar no vàlid")
+
+        comptador = 0
+        for lectura in self.lectures:
+            if lectura > llindar:
+                comptador += 1
+        return comptador
+
+t1 = Sensor("T1", "°C")
+h1 = Sensor("H1", "%")
+
+print(t1.nom, t1.unitat, t1.lectures)
+print(h1.nom, h1.unitat, h1.lectures)
 
 # Exercici 2 - Bàsic - Registrar i validar
 # Afegeix registrar(valor). Accepta int i float finits, rebutja bool, textos,
@@ -26,7 +66,19 @@
 # Sortida esperada per cada intent rebutjat. Lectura rebutjada
 # Després dels intents, l'històric de T1 ha de continuar sent [20.0, 24.0].
 # Cas límit. 0 és vàlid i float("nan") ha de provocar ValueError.
+t1.registrar(20.0)
+t1.registrar(24.0)
+h1.registrar(55.0)
+print(t1.lectures)
+print(h1.lectures)
 
+for valor in ["error", True, float("inf"), float("nan")]:
+    try:
+        t1.registrar(valor)
+    except ValueError:
+        print("Lectura rebutjada")
+
+print(t1.lectures)
 
 # Exercici 3 - Intermedi - Consultar l'estat
 # Afegeix ultima_lectura() i mitjana(). Retornen None si no hi ha lectures.
@@ -37,7 +89,16 @@
 # Sortida esperada. 24.0, 22.0, None, None, 0, 0.0 en aquest ordre.
 # Cas límit. Una lectura única té com a mitjana el seu propi valor.
 
+print(t1.ultima_lectura())
+print(t1.mitjana())
 
+v1 = Sensor("V1", "V")
+print(v1.ultima_lectura())
+print(v1.mitjana())
+
+v1.registrar(0)
+print(v1.ultima_lectura())
+print(v1.mitjana())
 # Exercici 4 - Repte opcional - Comptar superacions
 # Afegeix comptar_superiors(llindar) a Sensor.
 # Rep un llindar numèric finit i retorna quantes lectures són estrictament
@@ -47,3 +108,12 @@
 # Amb un sensor buit retorna 0. Mostra els tres recomptes.
 # Sortida esperada. 1, 4, 0 en aquest ordre.
 # Cas límit. Les lectures iguals al llindar no compten com a superacions.
+t2 = Sensor("T2", "°C")
+for valor in [20.0, 24.0, 24.0, 30.0]:
+    t2.registrar(valor)
+
+buit = Sensor("B1", "°C")
+
+print(t2.comptar_superiors(24.0))
+print(t2.comptar_superiors(19.0))
+print(buit.comptar_superiors(24.0))
